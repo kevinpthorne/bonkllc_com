@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonk LLC - System Setup Utility</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Classic BIOS styling */
+        body {
+            background-color: #000000;
+            /* Classic DOS/BIOS blue */
+            --bios-bg: #0000A8;
+            --bios-text: #AAAAAA;
+            --bios-highlight: #FFFFFF;
+            --bios-accent: #00AAAA;
+            --bios-warning: #FFFF55;
+        }
+
+        /* Dark Mode / Night Mode (Amber Monochrome CRT) */
+        body.dark-theme {
+            --bios-bg: #0a0500;
+            --bios-text: #cc8400;
+            --bios-highlight: #ffb000;
+            --bios-accent: #cc8400;
+            --bios-warning: #ffd000;
+        }
+
+        /* Dynamic text selection colors */
+        ::selection {
+            background-color: var(--bios-highlight);
+            color: var(--bios-bg);
+        }
+        
+        .bios-container {
+            background-color: var(--bios-bg);
+            color: var(--bios-text);
+            /* Double border for classic text-mode UI feel */
+            border: 6px double var(--bios-highlight);
+            box-shadow: 0 0 20px rgba(0,0,255,0.2);
+        }
+
+        .bios-header {
+            background-color: var(--bios-accent);
+            color: var(--bios-bg);
+        }
+
+        .bios-item.active {
+            background-color: var(--bios-highlight);
+            color: var(--bios-bg);
+            font-weight: bold;
+        }
+
+        .bios-item.active .value-bracket {
+            color: var(--bios-bg);
+        }
+
+        .value-bracket {
+            color: var(--bios-highlight);
+        }
+
+        /* Blinking cursor effect */
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bios-bg);
+            border-left: 2px solid var(--bios-text);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--bios-text);
+        }
+    </style>
+</head>
+<body class="font-mono h-screen w-screen flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+
+    <!-- Main Application Container -->
+    <div class="bios-container w-full max-w-6xl h-full max-h-[800px] flex flex-col relative transition-colors duration-300">
+        
+        <!-- Header -->
+        <header class="bios-header text-center py-1 sm:py-2 border-b-[6px] border-double border-[var(--bios-highlight)] font-bold tracking-widest text-sm sm:text-lg select-none uppercase shadow-sm transition-colors duration-300">
+            Bonk LLC. System Setup Utility - Version 1.0.4
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+            
+            <!-- Left Panel: Menu Options -->
+            <div class="w-full md:w-[55%] border-b-[6px] md:border-b-0 md:border-r-[6px] border-double border-[var(--bios-highlight)] p-4 sm:p-6 flex flex-col gap-1 overflow-y-auto transition-colors duration-300" id="menu-container">
+                <!-- Items will be injected here by JS -->
+            </div>
+
+            <!-- Right Panel: Help/Description -->
+            <div class="w-full md:w-[45%] p-4 sm:p-8 flex flex-col bg-[var(--bios-bg)] transition-colors duration-300">
+                <div class="border border-[var(--bios-text)] h-full p-4 sm:p-6 flex flex-col relative transition-colors duration-300">
+                    <!-- Help Header -->
+                    <div class="absolute -top-3 left-4 bg-[var(--bios-bg)] px-2 text-[var(--bios-highlight)] font-bold transition-colors duration-300">
+                        Item Specific Help
+                    </div>
+                    
+                    <div class="mt-4 flex-1 overflow-y-auto min-h-0 pr-2">
+                        <h2 id="desc-title" class="text-[var(--bios-warning)] mb-4 font-bold text-lg sm:text-xl uppercase tracking-wide"></h2>
+                        <p id="desc-text" class="text-[var(--bios-highlight)] leading-relaxed text-sm sm:text-base whitespace-pre-line"></p>
+                    </div>
+
+                    <!-- System Status Info -->
+                    <div class="mt-auto pt-4 border-t border-dashed border-[var(--bios-text)] text-xs sm:text-sm shrink-0 transition-colors duration-300">
+                        <p>CPU: <span id="metric-cpu">OK</span>   | MEM: <span id="metric-mem">OK</span></p>
+                        <p>NET: <span id="metric-net">ESTABLISHED</span></p>
+                        <p class="text-[var(--bios-warning)] mt-2">SYSTEM STATUS: OPTIMAL <span class="cursor-blink">_</span></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer / Navigation Legend -->
+        <footer class="border-t-[6px] border-double border-[var(--bios-highlight)] p-2 sm:p-3 flex flex-wrap justify-center sm:justify-between text-xs sm:text-sm text-[var(--bios-highlight)] bg-[var(--bios-bg)] select-none gap-4 transition-colors duration-300">
+            <div class="flex gap-4 sm:gap-6">
+                <span><span class="text-[var(--bios-warning)] font-bold">↑↓</span>:Move</span>
+                <span><span class="text-[var(--bios-warning)] font-bold">Enter</span>:Select</span>
+                <span><span class="text-[var(--bios-warning)] font-bold">ESC</span>:Exit</span>
+                <span class="cursor-pointer hover:opacity-80 transition-opacity" onclick="toggleTheme()"><span class="text-[var(--bios-warning)] font-bold">F2</span>:<span id="theme-label">Dark Mode</span></span>
+            </div>
+            <div>
+                <span class="cursor-pointer hover:opacity-80 transition-opacity" onclick="sendEmail();"><span class="text-[var(--bios-warning)] font-bold">F10</span>: Save & Initiate Contact</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Helper to reliably trigger mailto in secure environments
+        function sendEmail() {
+            const a = document.createElement('a');
+            a.href = 'mailto:hello@bonkllc.com';
+            a.target = '_top'; // Force navigation outside the sandbox
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Data structure for the site content
+        const menuItems = [
+            {
+                id: 'sysinfo',
+                label: 'System Information',
+                value: '[ VIEW ]',
+                descTitle: 'About Bonk LLC',
+                descText: 'We build, connect, and support your tech.\n\nStraightforward software, networking, and IT solutions that just work.',
+                action: null
+            },
+            {
+                id: 'spacer1',
+                type: 'spacer'
+            },
+            {
+                id: 'software',
+                label: 'Software Development',
+                value: '[ FULL-STACK ]',
+                descTitle: 'Software Development',
+                descText: 'Full-stack engineering for web, mobile, and internal systems.\n\n- Web & Mobile Apps\n- API Integrations\n- System Modernization\n\nClean code. Reliable systems.',
+                action: null
+            },
+            {
+                id: 'network',
+                label: 'Edge Networking',
+                value: '[ ENABLED ]',
+                descTitle: 'Edge Networking',
+                descText: 'Reliable network setups for businesses of any size.\n\n- Routing & Switching\n- Wireless (Wi-Fi)\n- Firewalls & Security\n- VPNs\n\nFast, secure, and stable connections.',
+                action: null
+            },
+            {
+                id: 'av',
+                label: 'Audio/Visual Systems',
+                value: '[ ENABLED ]',
+                descTitle: 'A/V Systems',
+                descText: 'Professional audio and video installations.\n\n- Conference Rooms\n- Zoom / Teams Rooms\n- Digital Signage\n\nClear sound. Sharp visuals. No feedback loops.',
+                action: null
+            },
+            {
+                id: 'it',
+                label: 'IT Solutions & Support',
+                value: '[ ENABLED ]',
+                descTitle: 'IT Solutions',
+                descText: 'Complete IT management and technical support.\n\n- Managed IT Services\n- Cloud (AWS / Azure)\n- 24/7 Support\n\nWe handle the tech so you can handle the business.',
+                action: null
+            },
+            {
+                id: 'spacer2',
+                type: 'spacer'
+            },
+            {
+                id: 'contact',
+                label: 'Initiate Contact Protocol',
+                value: '[ F10 ]',
+                descTitle: 'Contact Us',
+                descText: "Let's get to work.\n\nEMAIL: hello@bonkllc.com\nPHONE: (555) 019-8372\n\nPress ENTER or click F10 below to email us.",
+                action: sendEmail
+            }
+        ];
+
+        let selectedIndex = 0;
+        const menuContainer = document.getElementById('menu-container');
+        const descTitle = document.getElementById('desc-title');
+        const descText = document.getElementById('desc-text');
+
+        // Render Menu Items
+        function renderMenu() {
+            menuContainer.innerHTML = '';
+            menuItems.forEach((item, index) => {
+                if (item.type === 'spacer') {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'h-4 sm:h-6'; // Empty space
+                    menuContainer.appendChild(spacer);
+                    return;
+                }
+
+                const btn = document.createElement('button');
+                btn.className = `bios-item w-full text-left px-2 sm:px-4 py-1 sm:py-2 flex justify-between outline-none cursor-pointer transition-colors duration-75 text-sm sm:text-base ${index === selectedIndex ? 'active' : ''}`;
+                
+                btn.innerHTML = `
+                    <span>> ${item.label}</span>
+                    <span class="value-bracket hidden sm:inline-block">${item.value}</span>
+                `;
+
+                // Mouse events for hover functionality
+                btn.addEventListener('mouseenter', () => {
+                    setSelection(index);
+                });
+
+                // Click event
+                btn.addEventListener('click', () => {
+                    setSelection(index);
+                    if (item.action) item.action();
+                });
+
+                menuContainer.appendChild(btn);
+            });
+
+            updateDescription();
+        }
+
+        // Update selected item state
+        function setSelection(index) {
+            // Prevent selecting spacers
+            if (menuItems[index].type === 'spacer') return;
+            
+            selectedIndex = index;
+            
+            // Update DOM classes
+            const buttons = menuContainer.querySelectorAll('.bios-item');
+            let btnIndex = 0;
+            
+            menuItems.forEach((item, i) => {
+                if (item.type !== 'spacer') {
+                    if (i === selectedIndex) {
+                        buttons[btnIndex].classList.add('active');
+                        // Ensure item is visible in scroll view
+                        buttons[btnIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    } else {
+                        buttons[btnIndex].classList.remove('active');
+                    }
+                    btnIndex++;
+                }
+            });
+
+            updateDescription();
+        }
+
+        // Update the right-side help text
+        function updateDescription() {
+            const item = menuItems[selectedIndex];
+            if (item) {
+                descTitle.textContent = item.descTitle;
+                descText.textContent = item.descText;
+            }
+        }
+
+        // Keyboard Navigation (Up, Down, Enter, F10)
+        window.addEventListener('keydown', (e) => {
+            // Find next valid index (skipping spacers)
+            let newIndex = selectedIndex;
+
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                do {
+                    newIndex = (newIndex - 1 + menuItems.length) % menuItems.length;
+                } while (menuItems[newIndex].type === 'spacer');
+                setSelection(newIndex);
+            } 
+            else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                do {
+                    newIndex = (newIndex + 1) % menuItems.length;
+                } while (menuItems[newIndex].type === 'spacer');
+                setSelection(newIndex);
+            }
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                const item = menuItems[selectedIndex];
+                if (item && item.action) {
+                    item.action();
+                }
+            }
+            else if (e.key === 'F10') {
+                e.preventDefault();
+                sendEmail();
+            }
+            else if (e.key === 'F2') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+
+        // Theme toggling logic
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            updateThemeLabel();
+        }
+
+        // Dynamically update the F2 hint text
+        function updateThemeLabel() {
+            const label = document.getElementById('theme-label');
+            if (label) {
+                label.textContent = document.body.classList.contains('dark-theme') ? 'Light Mode' : 'Dark Mode';
+            }
+        }
+
+        // Initialize Dark Mode based on browser preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark-theme');
+        }
+
+        // Ensure the hint matches the initial theme
+        updateThemeLabel();
+
+        // System Metrics Logic
+        function initSystemMetrics() {
+            const cpuEl = document.getElementById('metric-cpu');
+            const memEl = document.getElementById('metric-mem');
+            const netEl = document.getElementById('metric-net');
+
+            // Get CPU Cores
+            if (navigator.hardwareConcurrency) {
+                cpuEl.textContent = `${navigator.hardwareConcurrency} CORES`;
+            }
+
+            // Get estimated Device Memory (RAM)
+            if (navigator.deviceMemory) {
+                memEl.textContent = `${navigator.deviceMemory}GB+`;
+            }
+
+            // Get Live Network Status
+            function updateNetwork() {
+                if (!navigator.onLine) {
+                    netEl.textContent = 'OFFLINE';
+                    return;
+                }
+                
+                let netString = 'ONLINE';
+                if (navigator.connection) {
+                    const type = navigator.connection.effectiveType ? navigator.connection.effectiveType.toUpperCase() : '';
+                    const speed = navigator.connection.downlink ? navigator.connection.downlink + 'Mbps' : '';
+                    
+                    if (type && speed) {
+                        netString = `${type} CONNECTION / ~${speed}`;
+                    } else if (type) {
+                        netString = `${type} CONNECTION`;
+                    }
+                }
+                netEl.textContent = netString;
+            }
+
+            updateNetwork();
+            
+            // Listen for network changes
+            window.addEventListener('online', updateNetwork);
+            window.addEventListener('offline', updateNetwork);
+            if (navigator.connection) {
+                navigator.connection.addEventListener('change', updateNetwork);
+            }
+        }
+
+        // Initialize metrics
+        initSystemMetrics();
+
+        // Initial render
+        renderMenu();
+
+    </script>
+</body>
+</html>
